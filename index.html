@@ -12,7 +12,7 @@
         <meta name="author" content="Metriver">
       
       
-        <link rel="canonical" href="http://metriver.github.io/">
+        <link rel="canonical" href="https://metriver.github.io/">
       
       
       
@@ -23,7 +23,7 @@
       
       
       <link rel="icon" href="assets/river favicon.svg">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.6">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
     
     
       
@@ -31,10 +31,10 @@
       
     
     
-      <link rel="stylesheet" href="assets/stylesheets/main.484c7ddc.min.css">
+      <link rel="stylesheet" href="assets/stylesheets/main.57a0d79d.min.css">
       
         
-        <link rel="stylesheet" href="assets/stylesheets/palette.ab4e12ef.min.css">
+        <link rel="stylesheet" href="assets/stylesheets/palette.fb2fffe2.min.css">
       
       
 
@@ -57,7 +57,7 @@
     
       <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lxgw-wenkai-webfont@1.1.0/style.css">
     
-    <script>__md_scope=new URL(".",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    <script>__md_scope=new URL(".",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
 
@@ -1359,7 +1359,7 @@
     <div class="stats-item"><div class="stats-val" id="stat-time">--</div><div class="stats-lbl">Uptime</div></div>
   </div>
 
-  <div class="home-footer">© 2024-2025 Metriver · Learning River</div>
+  <div class="home-footer">© 2024-2026 Metriver · Learning River</div>
 </div>
 
 <script>
@@ -1389,35 +1389,56 @@ fetch('sitemap.xml').then(function(r) {
   }
   posts.sort(function(a, b) { return b.date.localeCompare(a.date); });
 
-  var html = '';
-  posts.slice(0, 5).forEach(function(p) {
-    var slug = p.path.replace(/^\/blog\/\d{4}\/\d{2}\/\d{2}\//, '').replace(/\/+$/, '');
+  function esc(s) {
+    return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+  function slugToTitle(path) {
+    var slug = path.replace(/^\/blog\/\d{4}\/\d{2}\/\d{2}\//, '').replace(/\/+$/, '');
     try { slug = decodeURIComponent(slug); } catch(e) {}
-    slug = slug.replace(/-/g, ' ');
-    html += '<a class="post-item" href="' + p.path + '">'
-      + '<span class="post-item-title">' + slug + '</span>'
-      + '<span class="post-item-date">' + p.date.substring(0, 10) + '</span></a>';
-  });
-  document.getElementById('recent-list').innerHTML = html || '<div class="post-empty">No posts yet</div>';
+    return slug.replace(/-/g, ' ');
+  }
+  function renderPosts(list) {
+    var html = '';
+    list.forEach(function(p) {
+      html += '<a class="post-item" href="' + esc(p.path) + '">'
+        + '<span class="post-item-title">' + esc(p.title || slugToTitle(p.path)) + '</span>'
+        + '<span class="post-item-date">' + esc(p.date.substring(0, 10)) + '</span></a>';
+    });
+    document.getElementById('recent-list').innerHTML = html || '<div class="post-empty">No posts yet</div>';
+  }
 
-  /* Stats */
+  var recent = posts.slice(0, 5);
+  renderPosts(recent);
+
+  /* Stats & real post titles */
+  var postMap = {};
+  recent.forEach(function(p) { postMap[p.path] = p; });
   document.getElementById('stat-pages').textContent = pages.length;
   var t0 = new Date('2024-06-27T10:21:33').getTime();
   function tick() { document.getElementById('stat-time').textContent = Math.floor((Date.now() - t0) / 864e5) + 'd'; }
   tick(); setInterval(tick, 60000);
-  var wc = 0, cc = 0, n = 0, lim = Math.min(pages.length, 20);
-  if (lim) for (var k = 0; k < lim; k++) (function(u) {
-    fetch(u).then(function(r) { return r.text(); }).then(function(h) {
+  var wc = 0, cc = 0, n = 0, total = pages.length;
+  if (total) pages.forEach(function(page) {
+    fetch(page.path).then(function(r) { return r.text(); }).then(function(h) {
       var t = document.createElement('div'); t.innerHTML = h;
       var a = t.querySelector('.md-content__inner') || t;
+      if (postMap[page.path]) {
+        var h1 = a.querySelector('h1');
+        var rawTitle = h1 ? h1.textContent.replace(/¶/g, '').trim() : '';
+        if (rawTitle) {
+          postMap[page.path].title = rawTitle;
+          renderPosts(recent);
+        }
+      }
       wc += (a.textContent || '').replace(/\s/g, '').length;
       cc += a.querySelectorAll('pre code').length;
-      if (++n === lim) {
+    }).catch(function() {}).then(function() {
+      if (++n === total) {
         document.getElementById('stat-words').textContent = wc.toLocaleString();
         document.getElementById('stat-codes').textContent = cc;
       }
-    }).catch(function() { n++; });
-  })(pages[k].path);
+    });
+  });
 }).catch(function() {});
 </script>
 
@@ -1488,7 +1509,7 @@ fetch('sitemap.xml').then(function(r) {
       <div class="md-copyright">
   
     <div class="md-copyright__highlight">
-      Copyright &copy; 2023~2025 Metriver All Rights Reserved.
+      Copyright &copy; 2023~2026 Metriver All Rights Reserved.
     </div>
   
   
@@ -1553,16 +1574,12 @@ fetch('sitemap.xml').then(function(r) {
     
       
       
-      <script id="__config" type="application/json">{"annotate": null, "base": ".", "features": ["announce.dismiss", "navigation.tracking", "navigation.tabs", "navigation.sections", "navigation.top", "navigation.footer", "search.suggest", "search.highlight", "search.share", "navigation.expand", "navigation.indexes", "content.tabs.link", "content.tooltips", "content.code.copy", "content.action.edit", "content.action.view", "content.code.annotate"], "search": "assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "\u5df2\u590d\u5236", "clipboard.copy": "\u590d\u5236", "search.result.more.one": "\u5728\u8be5\u9875\u4e0a\u8fd8\u6709 1 \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.more.other": "\u5728\u8be5\u9875\u4e0a\u8fd8\u6709 # \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.none": "\u6ca1\u6709\u627e\u5230\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.one": "\u627e\u5230 1 \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.other": "# \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.placeholder": "\u952e\u5165\u4ee5\u5f00\u59cb\u641c\u7d22", "search.result.term.missing": "\u7f3a\u5c11", "select.version": "\u9009\u62e9\u5f53\u524d\u7248\u672c"}, "version": null}</script>
+      <script id="__config" type="application/json">{"annotate": null, "base": ".", "features": ["announce.dismiss", "navigation.tracking", "navigation.tabs", "navigation.sections", "navigation.top", "navigation.footer", "search.suggest", "search.highlight", "search.share", "navigation.expand", "navigation.indexes", "content.tabs.link", "content.tooltips", "content.code.copy", "content.action.edit", "content.action.view", "content.code.annotate"], "search": "assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "\u5df2\u590d\u5236", "clipboard.copy": "\u590d\u5236", "search.result.more.one": "\u5728\u8be5\u9875\u4e0a\u8fd8\u6709 1 \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.more.other": "\u5728\u8be5\u9875\u4e0a\u8fd8\u6709 # \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.none": "\u6ca1\u6709\u627e\u5230\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.one": "\u627e\u5230 1 \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.other": "# \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.placeholder": "\u952e\u5165\u4ee5\u5f00\u59cb\u641c\u7d22", "search.result.term.missing": "\u7f3a\u5c11", "select.version": "\u9009\u62e9\u5f53\u524d\u7248\u672c"}, "version": null}</script>
     
     
-      <script src="assets/javascripts/bundle.79ae519e.min.js"></script>
-      
-        <script src="https://cdn.jsdelivr.net/gh/Wcowin/Wcowin.github.io@main/docs/javascripts/extra.js"></script>
+      <script src="assets/javascripts/bundle.a5f9d56c.min.js"></script>
       
         <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
-      
-        <script src="https://cdn.jsdelivr.net/npm/mermaid@10.0.2/dist/add-html-label-6e56ed67.min.js"></script>
       
     
   </body>
