@@ -1,6 +1,6 @@
 ---
 title: Hello River
-date: 2024-07-2 23:33:00
+date: 2024-07-02 23:33:00
 tags:
   - "essay"
 comments: true

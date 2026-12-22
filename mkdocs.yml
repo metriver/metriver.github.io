@@ -1,6 +1,6 @@
 #[Info]
 site_name: Learning River #your site name 显示在左上角
-site_url: http://metriver.github.io # your site url
+site_url: https://metriver.github.io # your site url
 site_description: river of knowledge # your site description
 site_author: Metriver # your name
 
@@ -84,7 +84,7 @@ nav:
       - 路由器: Tech/路由器.md
   - Tags: tag.md
 
-copyright: Copyright &copy; 2023~2025 Metriver All Rights Reserved. # 左下角的版权声明
+copyright: Copyright &copy; 2023~2026 Metriver All Rights Reserved. # 左下角的版权声明
 extra:
   generator: false #是否删除页脚显示“使用 MkDocs 材料制造”
   social:
@@ -114,7 +114,6 @@ plugins:
       exclude:
         - index.md
         - link.md
-        - commits.json
       strict: false
 
   - blog: #博客配置
@@ -178,13 +177,8 @@ markdown_extensions:
 
 extra_javascript:
   # - javascripts/extra.js #自定义javascript
-  - https://cdn.jsdelivr.net/gh/Wcowin/Wcowin.github.io@main/docs/javascripts/extra.js # extra的cdn
-  # - javascripts/mathjax.js #Latex支持
   # polyfill.io 已被恶意劫持，已移除
   - https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js #Latex支持
-  # - ckplayer/js/ckplayer.js #播放器配置
-
-  - https://cdn.jsdelivr.net/npm/mermaid@10.0.2/dist/add-html-label-6e56ed67.min.js #忘了
 
 extra_css:
   - stylesheets/extra.css # 自定义CSS
@@ -201,5 +195,3 @@ extra_css:
   # - https://cdn.jsdelivr.net/npm/lxgw-wenkai-lite-webfont@1.1.0/style.css #字体
   # - https://cdn.jsdelivr.net/npm/lxgw-wenkai-tc-webfont@1.0.0/style.css  #字体
   # - https://cdn.jsdelivr.net/npm/lxgw-wenkai-screen-webfont@1.1.0/style.css  #字体
-hooks:
-  - docs/overrides/hooks/gen_commits.py

@@ -136,7 +136,7 @@ hide:
     <div class="stats-item"><div class="stats-val" id="stat-time">--</div><div class="stats-lbl">Uptime</div></div>
   </div>
 
-  <div class="home-footer">© 2024-2025 Metriver · Learning River</div>
+  <div class="home-footer">© 2024-2026 Metriver · Learning River</div>
 </div>
 
 <script>
@@ -166,34 +166,55 @@ fetch('sitemap.xml').then(function(r) {
   }
   posts.sort(function(a, b) { return b.date.localeCompare(a.date); });
 
-  var html = '';
-  posts.slice(0, 5).forEach(function(p) {
-    var slug = p.path.replace(/^\/blog\/\d{4}\/\d{2}\/\d{2}\//, '').replace(/\/+$/, '');
+  function esc(s) {
+    return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+  function slugToTitle(path) {
+    var slug = path.replace(/^\/blog\/\d{4}\/\d{2}\/\d{2}\//, '').replace(/\/+$/, '');
     try { slug = decodeURIComponent(slug); } catch(e) {}
-    slug = slug.replace(/-/g, ' ');
-    html += '<a class="post-item" href="' + p.path + '">'
-      + '<span class="post-item-title">' + slug + '</span>'
-      + '<span class="post-item-date">' + p.date.substring(0, 10) + '</span></a>';
-  });
-  document.getElementById('recent-list').innerHTML = html || '<div class="post-empty">No posts yet</div>';
+    return slug.replace(/-/g, ' ');
+  }
+  function renderPosts(list) {
+    var html = '';
+    list.forEach(function(p) {
+      html += '<a class="post-item" href="' + esc(p.path) + '">'
+        + '<span class="post-item-title">' + esc(p.title || slugToTitle(p.path)) + '</span>'
+        + '<span class="post-item-date">' + esc(p.date.substring(0, 10)) + '</span></a>';
+    });
+    document.getElementById('recent-list').innerHTML = html || '<div class="post-empty">No posts yet</div>';
+  }
 
-  /* Stats */
+  var recent = posts.slice(0, 5);
+  renderPosts(recent);
+
+  /* Stats & real post titles */
+  var postMap = {};
+  recent.forEach(function(p) { postMap[p.path] = p; });
   document.getElementById('stat-pages').textContent = pages.length;
   var t0 = new Date('2024-06-27T10:21:33').getTime();
   function tick() { document.getElementById('stat-time').textContent = Math.floor((Date.now() - t0) / 864e5) + 'd'; }
   tick(); setInterval(tick, 60000);
-  var wc = 0, cc = 0, n = 0, lim = Math.min(pages.length, 20);
-  if (lim) for (var k = 0; k < lim; k++) (function(u) {
-    fetch(u).then(function(r) { return r.text(); }).then(function(h) {
+  var wc = 0, cc = 0, n = 0, total = pages.length;
+  if (total) pages.forEach(function(page) {
+    fetch(page.path).then(function(r) { return r.text(); }).then(function(h) {
       var t = document.createElement('div'); t.innerHTML = h;
       var a = t.querySelector('.md-content__inner') || t;
+      if (postMap[page.path]) {
+        var h1 = a.querySelector('h1');
+        var rawTitle = h1 ? h1.textContent.replace(/¶/g, '').trim() : '';
+        if (rawTitle) {
+          postMap[page.path].title = rawTitle;
+          renderPosts(recent);
+        }
+      }
       wc += (a.textContent || '').replace(/\s/g, '').length;
       cc += a.querySelectorAll('pre code').length;
-      if (++n === lim) {
+    }).catch(function() {}).then(function() {
+      if (++n === total) {
         document.getElementById('stat-words').textContent = wc.toLocaleString();
         document.getElementById('stat-codes').textContent = cc;
       }
-    }).catch(function() { n++; });
-  })(pages[k].path);
+    });
+  });
 }).catch(function() {});
 </script>
